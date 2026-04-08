@@ -1,0 +1,39 @@
+name: Flutter Web Deploy to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main # main 브랜치에 푸시될 때 실행됩니다. (master라면 master로 변경)
+
+jobs:
+  build_and_deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v3
+
+      - name: Setup Java (Flutter 툴 요구사항)
+        uses: actions/setup-java@v3
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Install Dependencies
+        run: flutter pub get
+
+      # 주의: repository 이름이 "jaega_admin" 이라면 base-href를 "/jaega_admin/" 으로 설정해야 합니다.
+      # 만약 username.github.io 자체(최상위)에 올린다면 --base-href 플래그를 삭제하세요.
+      - name: Build Web App
+        run: flutter build web --release --base-href "/jaega_admin/"
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.DEPLOY_GITHUB_TOKEN }}
+          publish_dir: ./build/web
